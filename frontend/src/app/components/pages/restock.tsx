@@ -22,9 +22,12 @@ export function RestockGoodsScreen() {
   const filteredProds = products.filter(p => !traderFilter || p.traderId === traderFilter);
 
 
-  const confirmRestock = (id:string,qty:number)=>{
-    restockProducts.mutate({id,qty});
-    navigate('/manage-inventory');
+  const confirmRestock = async (id:string,qty:number)=>{
+    if (!Number.isSafeInteger(qty) || qty <= 0) return;
+    try {
+      await restockProducts.mutateAsync({id,qty});
+      navigate('/manage-inventory');
+    } catch { /* Keep the form available for retry. */ }
   };
 
   return (

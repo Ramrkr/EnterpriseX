@@ -17,7 +17,7 @@ export function RegisterScreen() {
     try
     {
       const response = await API.post('/register/new-user',{username:form.name,password:form.password});
-      if(response.status === 200)
+      if(response.status >= 200 && response.status < 300)
       {
         setMsg(response.data?.message);
         navigate('/login');
@@ -25,8 +25,7 @@ export function RegisterScreen() {
       }
     }catch(err:any)
     {
-      console.log(err);
-      setErr(err);
+      setErr(err.response?.data?.message || err.response?.data?.error || 'Registration failed. Please try again.');
       
     }
   }
@@ -38,7 +37,8 @@ export function RegisterScreen() {
         <button onClick={()=>navigate('/login')} className="w-9 h-9 flex items-center justify-center rounded-full bg-white shadow-sm"><ArrowLeft size={17} className="text-gray-700" /></button>
         <h1 className="text-lg font-extrabold text-gray-800">Create Account</h1>
       </div>
-      <div className="flex-1 overflow-y-auto px-6 py-2 flex flex-col gap-5">
+      <div className="flex-1 overflow-y-auto px-6 py-2">
+        <div className="max-w-md mx-auto flex flex-col gap-5">
         <div className="flex flex-col items-center gap-2 py-4">
           <div className="w-20 h-20 bg-[#1B4FD8]/10 rounded-full flex items-center justify-center"><User size={36} className="text-[#1B4FD8]" /></div>
           <p className="text-sm text-gray-400 font-medium">Join TradeHub today</p>
@@ -63,6 +63,7 @@ export function RegisterScreen() {
         <div className="text-center pb-4">
           <span className="text-sm text-gray-400">Already have an account? </span>
           <button onClick={()=>navigate('/login')} className="text-sm text-[#1B4FD8] font-bold">Sign In</button>
+        </div>
         </div>
       </div>
     </div>

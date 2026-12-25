@@ -24,14 +24,16 @@ export function AddProductScreen() {
 
   const traderLabel = form.traderId === null ? "Retail (All)" : form.traderId ? traders.find(t => t.id === form.traderId)?.name || "" : "";
 
-  function handleSave(){
+  async function handleSave(){
     if (!form.name || !form.sku || !form.mrp || !form.stock) return;
     const payload : Omit<Product,'id'> = {traderId: form.traderId,
       company: form.company, name: form.name, sku: form.sku, category: form.category, description: form.description,
       metric: form.metric, unitsPerBox: form.metric === "box" && form.unitsPerBox ? Number(form.unitsPerBox) : undefined,
       landingPrice: Number(form.landingPrice), mrp: Number(form.mrp), stock: Number(form.stock)}
-    addProduct.mutate(payload);
-    navigate('/manage-inventory');
+    try {
+      await addProduct.mutateAsync(payload);
+      navigate('/manage-inventory');
+    } catch { /* Keep the form available for retry. */ }
   }
 
   return (
@@ -111,7 +113,8 @@ export function AddProductScreen() {
             <p className="text-xs text-emerald-600 font-bold">Margin: {Math.round(((Number(form.mrp) - Number(form.landingPrice)) / Number(form.mrp)) * 100)}% · Profit: ₹{(Number(form.mrp) - Number(form.landingPrice)).toFixed(2)}/unit</p>
           </div>
         )}
-        <button onClick={handleSave} className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-bold text-sm mt-1" style={{ boxShadow: "0 8px 24px rgba(27,79,216,.3)" }}>Add Product</button>
+        {addProduct.isError && <p className="text-red-600 text-sm">Could not save product. Check the fields and try again.</p>}
+        <button disabled={addProduct.isPending} onClick={handleSave} className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-bold text-sm mt-1" style={{ boxShadow: "0 8px 24px rgba(27,79,216,.3)" }}>Add Product</button>
       </div>
     </div>
   );

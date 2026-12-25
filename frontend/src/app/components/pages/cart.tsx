@@ -10,6 +10,7 @@ import { useNavigate } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 import { setSelectedOrder } from "../../redux/slices/orderSlice";
+import { clearCart } from "../../redux/slices/cartSlice";
 
 export function CartScreen() {
 
@@ -24,7 +25,7 @@ export function CartScreen() {
   const cart = useSelector((state:RootState)=>state.cart.items);
   const customerId = useSelector((state:RootState)=>state.cart.customerId);
 
-  const customer = customers.find(c => c.id === customerId)!;
+  const customer = customers.find(c => c.id === customerId);
   const [items, setItems] = useState<CartItem[]>([...cart]);
 
   function updPrice(idx: number, price: number) { setItems(prev => prev.map((it, i) => i === idx ? { ...it, price } : it)); }
@@ -32,10 +33,15 @@ export function CartScreen() {
   const total = items.reduce((s, i) => s + i.quantity * i.price, 0);
 
 
-  const onConfirmOrder=(order:Omit<Order,'id'>)=>{
-    addOrder.mutate(order);
-    navigate('/order-confirm');
+  const onConfirmOrder=async (order:Omit<Order,'id'>)=>{
+    try {
+      await addOrder.mutateAsync(order);
+      dispatch(clearCart());
+      navigate('/order-confirm');
+    } catch { /* The cart remains available for retry. */ }
   }
+
+  if (!customer) return <div className="p-5"><p>Customer unavailable or still loading.</p><button onClick={() => navigate('/add-order')}>Back to order</button></div>;
 
   const onBack =()=>{
     navigate('/add-order');
@@ -102,7 +108,8 @@ export function CartScreen() {
         </div>
       </div>
       <div className="px-4 py-3 bg-white border-t border-gray-100">
-        <button onClick={() =>{
+        {addOrder.isError && <p className="text-red-600 text-sm mb-2">Order could not be saved. Please try again.</p>}
+        <button disabled={addOrder.isPending || items.length === 0} onClick={() =>{
           
           const payload:Omit<Order,'id'> = { mode, traderId: mode === "wholesale" ? traderId : "retail", customerId: customer.id, customerName: customer.customerName, shopName: customer.shopName, status: "pending" , items, total,date: new Date().toISOString().slice(0, 10), payment: { status: 'unpaid', amountPaid: 0  }};
           //addOrder.mutate({ mode, traderId: mode === "wholesale" ? traderId : "retail", customerId: customer.id, customerName: customer.customerName, shopName: customer.shopName, status: "pending", items, total,date: new Date().toISOString().slice(0, 10), payment: { status: 'unpaid', amountPaid: 0  }});

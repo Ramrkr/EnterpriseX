@@ -5,6 +5,7 @@ import { fmt } from "../utility";
 import { useNavigate } from "react-router";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
+import { downloadInvoice } from "../invoice";
 
 export function OrderConfirmScreen() {
 
@@ -46,7 +47,7 @@ export function OrderConfirmScreen() {
           </div>
         </div>
         <div className="flex flex-col gap-3 mt-auto pt-2">
-          <button className="w-full flex items-center justify-center gap-2 border-2 border-[#1B4FD8]/25 text-[#1B4FD8] rounded-2xl py-3 font-bold text-sm"><Download size={15} />Download Invoice</button>
+          <button disabled={!order} onClick={() => order && downloadInvoice(order)} className="w-full flex items-center justify-center gap-2 border-2 border-[#1B4FD8]/25 text-[#1B4FD8] rounded-2xl py-3 font-bold text-sm"><Download size={15} />Download Invoice</button>
           <button onClick={()=>navigate('/home')} className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-extrabold text-sm" style={{ boxShadow: "0 8px 24px rgba(27,79,216,.35)" }}>Back to Home</button>
         </div>
       </div>

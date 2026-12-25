@@ -22,6 +22,21 @@ export async function query(text, params = []) {
   }
 }
 
+export async function transaction(work) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 export async function initDatabase() {
 
     // initializing users table
@@ -96,6 +111,9 @@ export async function initDatabase() {
       is_credit BOOLEAN DEFAULT FALSE
     );
   `);
+
+  // Existing orders predate stock deduction and must not restore stock on deletion.
+  await query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS stock_applied BOOLEAN NOT NULL DEFAULT FALSE');
 
   const seedDemoData = process.env.SEED_DEMO_DATA
     ? process.env.SEED_DEMO_DATA === 'true'

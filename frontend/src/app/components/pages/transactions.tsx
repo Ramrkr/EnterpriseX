@@ -37,22 +37,21 @@ export function TransactionsScreen() {
     return s;
   }, 0);
 
-  function confirmPayment() {
+  async function confirmPayment() {
     if (!modal) return;
     const { orderId, total, step, method, amountPaid } = modal;
-    if (step === "paid-method" && method) {
-        updatePayments.mutate({id:orderId,paymentRecord:{ status: "paid", paymentMethod: method, amountPaid: total }});
-        //onUpdatePayment(orderId, { status: "paid", paymentMethod: method, amountPaid: total });
-        setModal(null); 
-    }
-    else if (step === "partial-amount" && amountPaid) {
-        updatePayments.mutate({id:orderId,paymentRecord:{ status: "partial", amountPaid: Number(amountPaid) }});
-        //onUpdatePayment(orderId, { status: "partial", amountPaid: Number(amountPaid) });
-        setModal(null); }
-    else if (step === "credit-done") {
-        updatePayments.mutate({id:orderId,paymentRecord:{ status: "unpaid", amountPaid: 0, isCredit: true }});
-        //onUpdatePayment(orderId, { status: "unpaid", amountPaid: 0, isCredit: true });
-        setModal(null); }
+    let paymentRecord: PaymentRecord;
+    if (step === "paid-method" && method)
+      paymentRecord = { status: "paid", paymentMethod: method, amountPaid: total };
+    else if (step === "partial-amount" && Number(amountPaid) > 0 && Number(amountPaid) < total)
+      paymentRecord = { status: "partial", amountPaid: Number(amountPaid) };
+    else if (step === "credit-done")
+      paymentRecord = { status: "unpaid", amountPaid: 0, isCredit: true };
+    else return;
+    try {
+      await updatePayments.mutateAsync({ id: orderId, paymentRecord });
+      setModal(null);
+    } catch { /* Keep the payment dialog open for retry. */ }
   }
 
   const onBack =()=>{
@@ -65,6 +64,7 @@ export function TransactionsScreen() {
         <div className="absolute inset-0 z-50 flex flex-col justify-end">
           <div className="absolute inset-0 bg-black/40" onClick={() => setModal(null)} />
           <div className="relative bg-white rounded-t-3xl px-5 pt-5 pb-8 shadow-2xl z-10">
+            {updatePayments.isError && <p className="text-red-600 text-sm mb-2">Payment could not be saved. Check the amount and try again.</p>}
             <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-4" />
             {modal.step === "choose" && (
               <>
@@ -97,7 +97,7 @@ export function TransactionsScreen() {
             {modal.step === "partial-amount" && (
               <>
                 <p className="text-base font-extrabold text-gray-800 mb-4">Partial Payment · Due {fmt(modal.total)}</p>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 block">Amount Received (₹)</label>
+                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 block">Total Amount Paid (₹)</label>
                 <input type="number" className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1B4FD8]/20 mb-2" placeholder="0" value={modal.amountPaid || ""} onChange={e => setModal(m => m ? { ...m, amountPaid: e.target.value } : null)} />
                 {modal.amountPaid && <div className="flex justify-between px-1 mb-4"><span className="text-xs text-gray-400 font-medium">Balance due</span><span className="text-xs font-extrabold text-red-500">{fmt(modal.total - Number(modal.amountPaid))}</span></div>}
                 <button onClick={confirmPayment} className="w-full bg-amber-500 text-white rounded-2xl py-3 font-bold text-sm">Confirm Partial Payment</button>

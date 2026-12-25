@@ -4,7 +4,7 @@ import { StatusBar } from "./phone-frame";
 import { ArrowLeft, Edit, Eye, FileText, MapPin, MoreVertical, Phone, Plus, Search, Store, Trash2, User, Users } from "lucide-react";
 import { useAppData } from "../useAppData";
 import { useAddCustomer, useDeleteCustomer, useUpdateCustomer } from "../../api/customers";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { setEditingCustomer, setSelectedCustomer } from "../../redux/slices/customerSlice";
 import { RootState } from "../../redux/store";
@@ -38,6 +38,7 @@ export function ManageCustomersScreen(){
 
   const onViewCustomer = (customer:Customer)=> {
     dispatch(setSelectedCustomer(customer));
+    navigate(`/view-customer/${encodeURIComponent(customer.id)}`);
   }
 
   return (
@@ -93,27 +94,35 @@ export function AddEditCustomerScreen(){
   const navigate = useNavigate();
   const addCustomer = useAddCustomer();
   const updateCustomer = useUpdateCustomer();
-  const customer = useSelector((state:RootState)=>state.customer.editingCustomer);
+  const { id } = useParams();
+  const { customers, isLoading } = useAppData();
+  const customer = customers.find(c => c.id === id);
 
   const [form, setForm] = useState({ shopName: customer?.shopName || "", customerName: customer?.customerName || "", gst: customer?.gst || "", address: customer?.address || "", mobile: customer?.mobile || "" });
+  useEffect(() => {
+    if (customer) setForm({ shopName: customer.shopName, customerName: customer.customerName,
+      gst: customer.gst, address: customer.address, mobile: customer.mobile });
+  }, [customer?.id]);
 
 
-  const onSaveNewCustomer = (payload:Omit<Customer,'id'>)=>{
-    addCustomer.mutate(form);
-    //addCustomer.mutate(payload);
-    navigate('/manage-customers');
+  const onSaveNewCustomer = async (payload:Omit<Customer,'id'>)=>{
+    try {
+      await addCustomer.mutateAsync(payload);
+      navigate('/manage-customers');
+    } catch { /* Keep the form available for retry. */ }
   }
-  const onUpdateExistingCustomer = (custId:string,payload:Customer)=>{
-
-    updateCustomer.mutate({id:custId,customer:payload});
-    navigate('/manage-customers');
-
+  const onUpdateExistingCustomer = async (custId:string,payload:Omit<Customer,'id'>)=>{
+    try {
+      await updateCustomer.mutateAsync({id:custId,customer:payload});
+      navigate('/manage-customers');
+    } catch { /* Keep the form available for retry. */ }
   }
 
   const onBack =()=>{
     navigate('/manage-customers');
   }
 
+  if (id && !customer) return <div className="p-4">{isLoading ? "Loading customer…" : "Customer not found."} <button onClick={onBack}>Back</button></div>;
   return (
     <div className="flex flex-col h-full bg-[#F0F4FF]">
       <StatusBar />
@@ -128,9 +137,10 @@ export function AddEditCustomerScreen(){
             {f.type === "textarea" ? <textarea className="w-full bg-white border border-gray-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B4FD8]/20 resize-none" rows={3} placeholder={f.ph} value={(form as any)[f.key]} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} /> : <input type={f.type} className="w-full bg-white border border-gray-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B4FD8]/20" placeholder={f.ph} value={(form as any)[f.key]} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} />}
           </div>
         ))}
-        <button onClick={() => {
+        {(addCustomer.isError || updateCustomer.isError) && <p className="text-red-600 text-sm">Could not save customer. Please try again.</p>}
+        <button disabled={addCustomer.isPending || updateCustomer.isPending} onClick={() => {
           const payload:Omit<Customer,'id'> = form;
-          customer ? onUpdateExistingCustomer(customer.id,customer) : onSaveNewCustomer(payload) } } className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-bold text-sm mt-1" style={{ boxShadow: "0 8px 24px rgba(27,79,216,.3)" }}>{customer ? "Save Changes" : "Add Customer"}</button>
+          customer ? onUpdateExistingCustomer(customer.id,payload) : onSaveNewCustomer(payload) } } className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-bold text-sm mt-1" style={{ boxShadow: "0 8px 24px rgba(27,79,216,.3)" }}>{customer ? "Save Changes" : "Add Customer"}</button>
       </div>
     </div>
   );
@@ -139,12 +149,19 @@ export function AddEditCustomerScreen(){
 export function ViewCustomerScreen() {
 
     const navigate = useNavigate();
-    const customer = useSelector((state:RootState)=>state.customer.selectedCustomer);
+    const { id } = useParams();
+    const { customers, isLoading, isError } = useAppData();
+    const customer = customers.find(c => c.id === id);
 
     const onBack = ()=>
     {
       navigate('/manage-customers');
     }
+
+  if (!customer) return <div className="p-5 space-y-3">
+    <p>{isLoading ? "Loading customer details…" : isError ? "Could not load customer details." : "Customer not found."}</p>
+    <button onClick={onBack} className="text-[#1B4FD8] font-semibold">Back to customers</button>
+  </div>;
 
   return (
     <div className="flex flex-col h-full bg-[#F0F4FF]">

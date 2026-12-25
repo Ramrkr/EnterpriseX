@@ -18,7 +18,7 @@ export function useAddTraders()
 {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async (trader:Trader)=>
+        mutationFn: async (trader:Omit<Trader,'id'>)=>
         {
             const response = await API.post('/traders',trader)
             return response.data;

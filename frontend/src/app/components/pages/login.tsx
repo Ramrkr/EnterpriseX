@@ -24,8 +24,7 @@ export function LoginScreen() {
       }
     }catch(err:any)
     {
-      console.log(err);
-      setErr(err);
+      setErr(err.response?.data?.message || err.response?.data?.error || 'Sign in failed. Please try again.');
       
     }
   }
@@ -44,7 +43,8 @@ export function LoginScreen() {
           </div>
         </div>
       </div>
-      <div className="flex-1 -mt-6 bg-white rounded-t-3xl px-6 pt-7 pb-6 flex flex-col gap-5 overflow-y-auto">
+      <div className="flex-1 -mt-6 bg-white rounded-t-3xl px-6 pt-7 pb-6 overflow-y-auto">
+        <div className="max-w-md mx-auto flex flex-col gap-5">
         <div>
           <h2 className="text-xl font-extrabold text-gray-800">Welcome back</h2>
           <p className="text-gray-400 text-sm mt-0.5">Sign in to your account</p>
@@ -63,7 +63,8 @@ export function LoginScreen() {
         </button>
         <div className="text-center">
           <span className="text-sm text-gray-400">New here? </span>
-          <button onClick={()=>navigate('register')} className="text-sm text-[#1B4FD8] font-bold">Create account</button>
+          <button onClick={()=>navigate('/register')} className="text-sm text-[#1B4FD8] font-bold">Create account</button>
+        </div>
         </div>
       </div>
     </div>

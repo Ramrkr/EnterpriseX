@@ -9,8 +9,10 @@ import { useAppData } from "../useAppData";
 import { useNavigate, useParams } from "react-router";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
+import { useLogout } from "../useLogout";
 
 export function HomeScreen(){
+  const logout = useLogout();
 
   const [drawer, setDrawer] = useState(false);
   const [category, setCategory] = useState("All");
@@ -20,13 +22,16 @@ export function HomeScreen(){
 
   // const traderId = useSelector((state:RootState)=>state.trader.traderId);
 
-  const { traderId } = useParams();
+  const { traderId: routeTraderId } = useParams();
+  const selectedTraderId = useSelector((state:RootState)=>state.trader.traderId);
+  const traderId = routeTraderId || selectedTraderId;
 
   const {traders,products} = useAppData();
   const navigate = useNavigate();
   const trader = traderId ? traders.find(t => t.id === traderId) : null ;
   const visibleProducts = mode === "retail" ? products : products.filter(p => p.traderId === traderId);
   const filtered = visibleProducts.filter(p => (category === "All" || p.category === category) && (!search || p.name.toLowerCase().includes(search.toLowerCase())));
+  const categories = ["All", ...new Set(visibleProducts.map(p => p.category))];
   const isRetail = mode === "retail";
   const accentBg = isRetail ? "bg-[#F59E0B]" : "bg-[#1B4FD8]";
   const navItems = [
@@ -48,16 +53,17 @@ export function HomeScreen(){
               <p className="text-white/70 text-xs mt-0.5 font-medium">{isRetail ? "General Store" : trader?.company}</p>
             </div>
             <div className="flex-1 py-3">
-              {[{ label: "Home", icon: <Store size={17} />, action: () => setDrawer(false) }, { label: "Profile Dashboard", icon: <User size={17} />, action: () => { setDrawer(false); navigate("profile-dashboard"); } }, { label: "Sales Report", icon: <BarChart2 size={17} />, action: () => { setDrawer(false); navigate("sales-report"); } }, { label: "Schemes & Offers", icon: <Tag size={17} />, action: () => setDrawer(false) }].map(item => (
+              {[{ label: "Home", icon: <Store size={17} />, action: () => setDrawer(false) }, { label: "Profile Dashboard", icon: <User size={17} />, action: () => { setDrawer(false); navigate("/profile"); } }, { label: "Sales Report", icon: <BarChart2 size={17} />, action: () => { setDrawer(false); navigate("/sales-report"); } }, { label: "Schemes & Offers", icon: <Tag size={17} />, action: () => setDrawer(false) }].map(item => (
                 <button key={item.label} onClick={item.action} className="w-full flex items-center gap-4 px-5 py-3.5 text-gray-600 hover:bg-gray-50 font-semibold text-sm">{item.icon}{item.label}</button>
               ))}
             </div>
-            <button onClick={()=>navigate("business-select")} className="flex items-center gap-3 px-5 py-4 border-t border-gray-100 text-red-400 text-sm font-bold"><ArrowLeftRight size={15} />Switch Business</button>
+            <button onClick={()=>navigate("/business-select")} className="flex items-center gap-3 px-5 py-4 border-t border-gray-100 text-red-400 text-sm font-bold"><ArrowLeftRight size={15} />Switch Business</button>
+            <button onClick={logout} className="flex items-center gap-3 px-5 py-4 border-t border-gray-100 text-red-600 text-sm font-bold">Logout</button>
           </div>
         </div>
       )}
 
-      <div className={`${isRetail ? "" : "bg-white"} shadow-sm`} style={isRetail ? { background: "#F59E0B" } : {}}>
+      <div className={`${isRetail ? "" : "bg-white"} shadow-sm pt-3 sm:pt-5`} style={isRetail ? { background: "#F59E0B" } : {}}>
         <StatusBar light={isRetail} />
         <div className="flex items-center justify-between px-4 pb-3">
           <button onClick={() => setDrawer(true)} className={`w-9 h-9 flex items-center justify-center rounded-full ${isRetail ? "bg-white/20" : "bg-gray-50"}`}>
@@ -94,20 +100,20 @@ export function HomeScreen(){
         </div>
         <div className="px-4 mb-3">
           <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
-            {CATEGORIES.map(c => (
+            {categories.map(c => (
               <button key={c} onClick={() => setCategory(c)} className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${category === c ? `${accentBg} text-white` : "bg-white text-gray-500 border border-gray-200"}`}>{c}</button>
             ))}
           </div>
         </div>
         <div className="px-4">
           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">{filtered.length} products</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {filtered.map(p => (
-              <div key={p.id} className="bg-white rounded-2xl p-3 shadow-sm border border-gray-50">
+              <div key={p.id} className="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-gray-50 min-w-0">
                 <div className="w-full h-16 rounded-xl flex items-center justify-center mb-2.5" style={{ background: isRetail ? "rgba(245,158,11,.06)" : "rgba(27,79,216,.04)" }}>
                   <Package size={24} className={isRetail ? "text-[#F59E0B]/40" : "text-[#1B4FD8]/30"} />
                 </div>
-                <p className="text-xs font-bold text-gray-800 leading-snug">{p.name}</p>
+                <p className="text-sm font-bold text-gray-800 leading-snug break-words">{p.name}</p>
                 <p className="text-[10px] text-gray-400 font-medium mt-0.5">{p.category}</p>
                 <div className="flex items-baseline gap-1 mt-1.5">
                   <span className={`text-sm font-extrabold ${isRetail ? "text-[#F59E0B]" : "text-[#1B4FD8]"}`}>₹{p.mrp}</span>

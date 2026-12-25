@@ -13,6 +13,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 import { setCart } from "../../redux/slices/cartSlice";
 import { setEditingOrder, setViewingOrder } from "../../redux/slices/orderSlice";
+import { downloadInvoice } from "../invoice";
 
 export function OrdersListScreen() {
 
@@ -118,7 +119,7 @@ export function OrdersListScreen() {
             {!selectMode && <button onClick={e => { e.stopPropagation(); setOpenMenu(openMenu === o.id ? null : o.id); }} className="w-8 h-8 flex items-center justify-center"><MoreVertical size={15} className="text-gray-300" /></button>}
             {openMenu === o.id && (
               <div className="absolute right-4 top-12 bg-white border border-gray-100 rounded-2xl shadow-2xl z-30 overflow-hidden w-44">
-                {[{ label: "View Details", icon: <Eye size={13} />, action: () => { onViewOrder(o); setOpenMenu(null); } }, { label: "Edit Order", icon: <Edit size={13} />, action: () => { onEditOrder(o); setOpenMenu(null); } }, { label: "Download Invoice", icon: <Download size={13} />, action: () => setOpenMenu(null) }, { label: "Delete", icon: <Trash2 size={13} />, action: () => { deleteOrders.mutate(o.id); setOpenMenu(null); }, danger: true }].map(item => (
+                {[{ label: "View Details", icon: <Eye size={13} />, action: () => { onViewOrder(o); setOpenMenu(null); } }, { label: "Edit Order", icon: <Edit size={13} />, action: () => { onEditOrder(o); setOpenMenu(null); } }, { label: "Download Invoice", icon: <Download size={13} />, action: () => { downloadInvoice(o); setOpenMenu(null); } }, { label: "Delete", icon: <Trash2 size={13} />, action: () => { deleteOrders.mutate(o.id); setOpenMenu(null); }, danger: true }].map(item => (
                   <button key={item.label} onClick={item.action} className={`w-full flex items-center gap-3 px-4 py-3 text-sm border-b border-gray-50 last:border-0 font-medium ${(item as any).danger ? "text-red-500" : "text-gray-700"}`}>{item.icon}{item.label}</button>
                 ))}
               </div>

@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CartItem, Order, Product } from "../models";
 import { StatusBar } from "./phone-frame";
 import { ArrowLeft, Minus, Plus, Search, X } from "lucide-react";
 import { fmt } from "../utility";
 import { useAppData } from "../useAppData";
 import { AppMode } from "../types";
-import { useNavigate } from "react-router";
-import { useUpdateExistingOrder, useUpdateOrderStatus } from "../../api/orders";
+import { useNavigate, useParams } from "react-router";
+import { useUpdateExistingOrder, useOrders } from "../../api/orders";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 
@@ -15,7 +15,9 @@ export function EditOrderScreen() {
     const { products} = useAppData();
     const navigate = useNavigate();
     const mode = useSelector((state:RootState)=>state.mode);
-    const order = useSelector((state:RootState)=>state.order.editingOrder);
+    const { id } = useParams();
+    const { data: orders = [], isLoading } = useOrders();
+    const order = orders.find(o => o.id === id);
     const traderId =useSelector((state:RootState)=>state.trader.traderId);
 
     const updateOrder = useUpdateExistingOrder();
@@ -23,6 +25,7 @@ export function EditOrderScreen() {
     const filteredProducts = mode === 'retail' ? products : products.filter(p=>p.traderId === traderId);
 
   const [items, setItems] = useState<CartItem[]>([...order?.items ?? []]);
+  useEffect(() => { setItems([...(order?.items || [])]); }, [order?.id]);
   const [productSearch, setProductSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const filteredProds = productSearch ? filteredProducts?.filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase())) : [];
@@ -35,11 +38,13 @@ export function EditOrderScreen() {
   }
   const total = items.reduce((s, i) => s + i.quantity * i.price, 0);
 
-  const onSaveChanges =(items:CartItem[],total:number)=>{
+  const onSaveChanges = async (items:CartItem[],total:number)=>{
             const ord = order;
             if (!ord || !ord.id) return;
-            updateOrder.mutate({ ...ord, items, total ,status:'pending'});
-            navigate('/orders-list');
+            try {
+              await updateOrder.mutateAsync({ ...ord, items, total });
+              navigate('/orders-list');
+            } catch { /* Keep edits available for retry. */ }
 
   }
 
@@ -47,6 +52,7 @@ export function EditOrderScreen() {
     navigate("/orders-list")
   }
 
+  if (!order) return <div className="p-4">{isLoading ? "Loading order…" : "Order not found."} <button onClick={onBack}>Back</button></div>;
   return (
     <div className="flex flex-col h-full bg-[#F0F4FF]">
       <StatusBar />
@@ -108,7 +114,8 @@ export function EditOrderScreen() {
         </div>
       </div>
       <div className="px-4 py-3 bg-white border-t border-gray-100">
-        <button
+        {updateOrder.isError && <p className="text-red-600 text-sm">Could not save changes. Check quantities and payment totals.</p>}
+        <button disabled={updateOrder.isPending || !items.length}
           onClick={() => onSaveChanges(items, total)}
           className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-bold text-sm"
           style={{ boxShadow: "0 8px 24px rgba(27,79,216,.3)" }}

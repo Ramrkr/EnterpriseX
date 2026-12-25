@@ -8,13 +8,16 @@ import { useAppData } from "../useAppData";
 import { useNavigate } from "react-router";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
+import { useParams } from "react-router";
+import { downloadInvoice } from "../invoice";
 
 export function ViewOrderScreen() {
 
     const { orders,payments } = useAppData();
     const navigate = useNavigate();
 
-    const order = useSelector((state:RootState)=>state.order.viewingOrder);
+    const { id } = useParams();
+    const order = orders.find(o => o.id === id);
     // const payment = order ? (order as any).paymentRecord as PaymentRecord : undefined;
 
     const totalAmount = order?.total ?? 0;
@@ -27,7 +30,7 @@ export function ViewOrderScreen() {
       <div className="flex items-center gap-3 px-4 py-2 bg-white border-b border-gray-100">
         <button onClick={()=>navigate("/orders-list")} className="w-9 h-9 flex items-center justify-center rounded-full bg-gray-50"><ArrowLeft size={17} className="text-gray-700" /></button>
         <h1 className="text-base font-extrabold text-gray-800">Order Details</h1>
-        <button className="ml-auto flex items-center gap-1 text-[#1B4FD8] text-xs font-bold"><Download size={14} />Invoice</button>
+        <button disabled={!order} onClick={() => order && downloadInvoice(order)} className="ml-auto flex items-center gap-1 text-[#1B4FD8] text-xs font-bold"><Download size={14} />Invoice</button>
       </div>
       <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3" style={{ scrollbarWidth: "none" }}>
         <div className="bg-[#1B4FD8] rounded-2xl p-4" style={{ boxShadow: "0 8px 24px rgba(27,79,216,.2)" }}>

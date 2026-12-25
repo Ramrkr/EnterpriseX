@@ -4,6 +4,7 @@ import { AddProductScreen } from "./components/pages/add-product";
 import { SplashScreen } from "./components/pages/splash-screen";
 import { LoginScreen } from "./components/pages/login";
 import { BusinessSelectScreen } from "./components/pages/business-selection";
+import { AddTraderScreen } from "./components/pages/add-trader";
 import { RestockGoodsScreen } from "./components/pages/restock";
 import { RegisterScreen } from "./components/pages/register";
 import { ViewInventoryScreen } from "./components/pages/view-inventory";
@@ -38,6 +39,7 @@ export default function App(){
           <Route path="/login" element={<LoginScreen/>}/>
           <Route path="/register" element={<RegisterScreen />} />
           <Route path="/business-select" element={<BusinessSelectScreen />} />
+          <Route path="/add-trader" element={<AddTraderScreen />} />
           <Route path="/manage-inventory" element={<ManageInventoryScreen />} />
           <Route path="/add-product" element={<AddProductScreen />} />
           <Route path="/restock-goods" element={<RestockGoodsScreen />} />

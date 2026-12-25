@@ -19,7 +19,7 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export function fmt(n: number) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
 }
 
 
