@@ -42,7 +42,7 @@ export default function App(){
           <Route path="/add-product" element={<AddProductScreen />} />
           <Route path="/restock-goods" element={<RestockGoodsScreen />} />
           <Route path="/view-inventory" element={<ViewInventoryScreen />} />
-          <Route path="/customers" element={<ManageCustomersScreen />} />
+          <Route path="/manage-customers" element={<ManageCustomersScreen />} />
           <Route path="/add-customer" element={<AddEditCustomerScreen />} />
           <Route path="/edit-customer/:id" element={<AddEditCustomerScreen />} />
           <Route path="/view-customer/:id" element={<ViewCustomerScreen />} />

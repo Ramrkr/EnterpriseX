@@ -1,8 +1,7 @@
-export const API_BASE = "http://localhost:5000/api";
-
+import { api_baseURL } from "../api/service";
 
 export async function api<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await fetch(`${api_baseURL}${path}`, {
     headers: { "Content-Type": "application/json" },
     ...options,
   });

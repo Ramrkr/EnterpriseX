@@ -361,7 +361,7 @@ app.put('/api/payments/:orderId', async (req, res) => {
   }
 });
 
-app.listen(port, async () => {
+app.listen(port, "0.0.0.0",async () => {
   try {
     await initDatabase();
     console.log(`TradeHub backend running on http://localhost:${port}`);

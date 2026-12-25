@@ -97,6 +97,11 @@ export async function initDatabase() {
     );
   `);
 
+  const seedDemoData = process.env.SEED_DEMO_DATA
+    ? process.env.SEED_DEMO_DATA === 'true'
+    : process.env.NODE_ENV !== 'production';
+  if (!seedDemoData) return;
+
   const traderCount = await query('SELECT COUNT(*)::int AS count FROM traders');
   if (traderCount.rows[0].count === 0) {
     await query(`

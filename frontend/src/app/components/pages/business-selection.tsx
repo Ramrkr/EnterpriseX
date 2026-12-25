@@ -84,7 +84,7 @@ export function BusinessSelectScreen() {
               style={selectedTrader ? { boxShadow: "0 6px 20px rgba(27,79,216,.3)" } : {}}>
               Enter Trader Account
             </button>
-            <button onClick={()=>navigate("manage-customers")} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-[#1B4FD8]/20 text-[#1B4FD8] text-sm font-bold">
+            <button onClick={()=>navigate("/manage-customers")} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-[#1B4FD8]/20 text-[#1B4FD8] text-sm font-bold">
               <Users size={14} />Manage Customers
             </button>
           </div>

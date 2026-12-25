@@ -16,8 +16,8 @@ docker compose up -d
 ### 2. Start the backend
 
 ```bash
-cd server
-npm install
+cd backend
+npm ci
 npm run dev
 ```
 
@@ -25,12 +25,23 @@ The API will be available at http://localhost:5000/api.
 
 ### 3. Start the frontend
 
-From the project root:
+From the project root, open a separate terminal:
 
 ```bash
-npm install
+cd frontend
+npm ci
 npm run dev
 ```
+
+## Deployment configuration
+
+The frontend reads `VITE_API_BASE_URL` at build time. Include the `/api` suffix, for example `https://your-api.onrender.com/api`. Without it, the frontend uses `http://localhost:5000/api`.
+
+The backend reads `DATABASE_URL` for its PostgreSQL connection and `PORT` for its HTTP port. The local database default matches Docker Compose.
+
+Database tables are created at startup. Demo records are seeded by default outside production. Set `SEED_DEMO_DATA=false` to disable seeding or `SEED_DEMO_DATA=true` to explicitly enable it. Production defaults to no demo records.
+
+For the initial hosting setup, build the frontend from `frontend` with `npm ci` followed by `npm run build` and publish `dist`. Run the backend from `backend` with `npm ci` followed by `npm start`.
 
 ## API endpoints
 
