@@ -4,6 +4,7 @@ import { StatusBar } from "./phone-frame";
 import { AlertCircle, ArrowLeft, User } from "lucide-react";
 import { API } from "../../api/service";
 import { useNavigate } from "react-router";
+import { errorMessage, notify } from "../feedback";
 
 export function RegisterScreen() {
   const [form, setForm] = useState({ name: "", password: "", confirm: "" });
@@ -20,12 +21,13 @@ export function RegisterScreen() {
       if(response.status >= 200 && response.status < 300)
       {
         setMsg(response.data?.message);
+        notify("Account created. You can now sign in.", "success");
         navigate('/login');
         // onRegister();
       }
     }catch(err:any)
     {
-      setErr(err.response?.data?.message || err.response?.data?.error || 'Registration failed. Please try again.');
+      notify(errorMessage(err, "Registration failed. Please try again."), "error");
       
     }
   }
@@ -54,8 +56,8 @@ export function RegisterScreen() {
           </div>
         ))}
         <button onClick={() => {
-          if (!form.name || !form.password || !form.confirm) { setErr("All fields are required"); return; }
-          if (form.password !== form.confirm) { setErr("Passwords do not match"); return; }
+          if (!form.name || !form.password || !form.confirm) { notify("All fields are required.", "error"); return; }
+          if (form.password !== form.confirm) { notify("Passwords do not match.", "error"); return; }
           handleRegister();
         }} className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-bold text-sm" style={{ boxShadow: "0 8px 24px rgba(27,79,216,.35)" }}>
           Create Account

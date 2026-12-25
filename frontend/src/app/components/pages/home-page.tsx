@@ -6,7 +6,7 @@ import { StatusBar } from "./phone-frame";
 import { AppMode } from "../types";
 import { CATEGORIES, SCHEMES } from "../mock-data";
 import { useAppData } from "../useAppData";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 import { useLogout } from "../useLogout";
@@ -28,6 +28,7 @@ export function HomeScreen(){
 
   const {traders,products} = useAppData();
   const navigate = useNavigate();
+  const location = useLocation();
   const trader = traderId ? traders.find(t => t.id === traderId) : null ;
   const visibleProducts = mode === "retail" ? products : products.filter(p => p.traderId === traderId);
   const filtered = visibleProducts.filter(p => (category === "All" || p.category === category) && (!search || p.name.toLowerCase().includes(search.toLowerCase())));
@@ -37,7 +38,7 @@ export function HomeScreen(){
   const navItems = [
     { label: "Orders", icon: <ClipboardList size={20} />, action: ()=>navigate("/orders-list") },
     { label: "Transactions", icon: <Receipt size={20} />, action: ()=>navigate("/transactions") },
-    { label: "Inventory", icon: <Package size={20} />, action: ()=>navigate("/view-inventory") },
+    { label: "Inventory", icon: <Package size={20} />, action: ()=>navigate("/view-inventory", { state: { from: location.pathname } }) },
     { label: "Switch", icon: <ArrowLeftRight size={20} />, action: ()=>navigate("/business-select") },
   ];
 

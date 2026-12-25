@@ -18,6 +18,7 @@ export function useAddTraders()
 {
     const queryClient = useQueryClient();
     return useMutation({
+        meta: { successMessage: "Trader added." },
         mutationFn: async (trader:Omit<Trader,'id'>)=>
         {
             const response = await API.post('/traders',trader)
@@ -34,6 +35,7 @@ export function useUpdateTrader()
 {
     const queryClient = useQueryClient();
     return useMutation({
+        meta: { successMessage: "Trader updated." },
         mutationFn: async ({id,trader}:{id:string;trader:Trader})=>
         {
             const response = await API.put(`/traders/${id}`,trader);
@@ -50,6 +52,7 @@ export function useDeleteTrader()
 {
     const queryClient = useQueryClient();
     return useMutation({
+        meta: { successMessage: "Trader deleted." },
         mutationFn: async (id:string)=> await API.delete(`/traders/${id}`), 
         onSuccess:()=>
         {

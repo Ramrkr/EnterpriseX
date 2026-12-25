@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Archive, ArrowLeft, LogOut, Plus, Store, Truck, Users } from "lucide-react";
+import { Archive, ArrowLeft, LogOut, Store, Truck, Users } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
 import { useDispatch } from "react-redux";
 import { StatusBar } from "./phone-frame";
@@ -53,7 +53,7 @@ export function BusinessSelectScreen() {
             const trader = traders.find(t => t.id === selectedId);
             if (trader) enterWholesale(trader);
           }} className="w-full py-3 rounded-xl bg-[#1B4FD8] text-white font-bold disabled:opacity-40">Enter Trader Account</button>
-          <button onClick={() => navigate("/add-trader")} className="w-full py-3 rounded-xl border border-[#1B4FD8] text-[#1B4FD8] font-semibold flex items-center justify-center gap-2"><Plus size={17} /> Add Trader Account</button>
+          <button onClick={() => navigate("/manage-traders")} className="w-full py-3 rounded-xl border border-[#1B4FD8] text-[#1B4FD8] font-semibold flex items-center justify-center gap-2"><Users size={17} /> Manage Traders</button>
         </div>
       </section>
       <section className="bg-white rounded-2xl border border-gray-100 p-4 space-y-3">
@@ -62,7 +62,7 @@ export function BusinessSelectScreen() {
       </section>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:col-span-2 gap-3">
         <button onClick={() => navigate("/manage-customers")} className="bg-white rounded-xl p-4 flex items-center gap-3 font-semibold"><Users size={19} /> Manage Customers</button>
-        <button onClick={() => navigate("/manage-inventory")} className="bg-white rounded-xl p-4 flex items-center gap-3 font-semibold"><Archive size={19} /> Manage Inventory</button>
+        <button onClick={() => navigate("/manage-inventory", { state: { from: "/business-select" } })} className="bg-white rounded-xl p-4 flex items-center gap-3 font-semibold"><Archive size={19} /> Manage Inventory</button>
       </div>
     </main>
     <footer className="bg-white px-4 py-3 flex justify-center gap-5 text-sm text-[#1B4FD8] font-semibold">

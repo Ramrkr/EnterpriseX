@@ -1,5 +1,6 @@
 import { Order } from "./models";
 import { fmt } from "./utility";
+import { notify } from "./feedback";
 
 export function downloadInvoice(order: Order) {
   const lines = [
@@ -17,5 +18,6 @@ export function downloadInvoice(order: Order) {
   link.href = url;
   link.download = `invoice-${order.id}.txt`;
   link.click();
+  notify("Invoice download started.", "success");
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

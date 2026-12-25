@@ -8,12 +8,18 @@ import { useNavigate, useParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { setEditingCustomer, setSelectedCustomer } from "../../redux/slices/customerSlice";
 import { RootState } from "../../redux/store";
+import { useConfirm } from "../feedback";
 
 export function ManageCustomersScreen(){
 
   const dispatch = useDispatch();
   const { customers } = useAppData();
   const deleteCustomer = useDeleteCustomer();
+  const confirm = useConfirm();
+  async function onDeleteCustomer(customer: Customer) {
+    if (!await confirm({ title: "Delete customer?", message: `Delete ${customer.shopName}? This cannot be undone.` })) return;
+    try { await deleteCustomer.mutateAsync(customer.id); } catch { /* Snackbar shows the error. */ }
+  }
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -75,7 +81,7 @@ export function ManageCustomersScreen(){
             <button onClick={e => { e.stopPropagation(); setOpenMenu(openMenu === c.id ? null : c.id); }} className="w-8 h-8 flex items-center justify-center"><MoreVertical size={15} className="text-gray-300" /></button>
             {openMenu === c.id && (
               <div className="absolute right-4 top-12 bg-white border border-gray-100 rounded-2xl shadow-2xl z-30 overflow-hidden w-40">
-                {[{ label: "View Details", icon: <Eye size={13} />, action: () => { onViewCustomer(c); setOpenMenu(null); } }, { label: "Edit", icon: <Edit size={13} />, action: () => { onEditCustomer(c); setOpenMenu(null); } }, { label: "Delete", icon: <Trash2 size={13} />, action: () => {deleteCustomer.mutate(c.id) ; setOpenMenu(null); }, danger: true }].map(item => (
+                {[{ label: "View Details", icon: <Eye size={13} />, action: () => { onViewCustomer(c); setOpenMenu(null); } }, { label: "Edit", icon: <Edit size={13} />, action: () => { onEditCustomer(c); setOpenMenu(null); } }, { label: "Delete", icon: <Trash2 size={13} />, action: () => { setOpenMenu(null); onDeleteCustomer(c); }, danger: true }].map(item => (
                   <button key={item.label} onClick={item.action} className={`w-full flex items-center gap-3 px-4 py-3 text-sm border-b border-gray-50 last:border-0 font-medium ${(item as any).danger ? "text-red-500" : "text-gray-700"}`}>{item.icon}{item.label}</button>
                 ))}
               </div>
@@ -137,7 +143,6 @@ export function AddEditCustomerScreen(){
             {f.type === "textarea" ? <textarea className="w-full bg-white border border-gray-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B4FD8]/20 resize-none" rows={3} placeholder={f.ph} value={(form as any)[f.key]} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} /> : <input type={f.type} className="w-full bg-white border border-gray-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B4FD8]/20" placeholder={f.ph} value={(form as any)[f.key]} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} />}
           </div>
         ))}
-        {(addCustomer.isError || updateCustomer.isError) && <p className="text-red-600 text-sm">Could not save customer. Please try again.</p>}
         <button disabled={addCustomer.isPending || updateCustomer.isPending} onClick={() => {
           const payload:Omit<Customer,'id'> = form;
           customer ? onUpdateExistingCustomer(customer.id,payload) : onSaveNewCustomer(payload) } } className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-bold text-sm mt-1" style={{ boxShadow: "0 8px 24px rgba(27,79,216,.3)" }}>{customer ? "Save Changes" : "Add Customer"}</button>

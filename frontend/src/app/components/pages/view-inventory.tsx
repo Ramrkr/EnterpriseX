@@ -3,19 +3,20 @@ import { ArrowLeft, ChevronDown, Download, Edit, Eye, MoreVertical, Package, Sea
 import { StatusBar } from "./phone-frame";
 import { loadAppData } from "../loadAppData";
 import { useAppData } from "../useAppData";
-import { useNavigate } from "react-router";
-import { useSelector } from "react-redux";
-import { RootState } from "../../redux/store";
+import { useLocation, useNavigate } from "react-router";
+import { exportInventory } from "../inventory-export";
+import { notify } from "../feedback";
 
 export function ViewInventoryScreen() {
   const [traderFilter, setTraderFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [traderDrop, setTraderDrop] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const { traders ,products } = useAppData();
   const navigate = useNavigate();
-  const traderId = useSelector((state:RootState)=>state.trader.traderId);
+  const location = useLocation();
 
   const filtered = products.filter(p => {
     const matchTrader = traderFilter === "all" || p.traderId === traderFilter || (traderFilter === "retail" && p.traderId === null);
@@ -24,7 +25,7 @@ export function ViewInventoryScreen() {
   });
 
   const onBack =() =>{
-    traderId ? navigate(`/home/${traderId}`) : navigate('/home');
+    navigate(location.state?.from || "/business-select", { state: { from: location.state?.parent } });
   }
 
   return (
@@ -35,10 +36,19 @@ export function ViewInventoryScreen() {
           <button onClick={onBack} className="w-9 h-9 flex items-center justify-center rounded-full bg-gray-50"><ArrowLeft size={17} className="text-gray-700" /></button>
           <h1 className="text-base font-extrabold text-gray-800">View Inventory</h1>
         </div>
-        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#1B4FD8]" style={{ background: "rgba(27,79,216,.1)" }}>
+        <button onClick={() => setExportOpen(true)} disabled={!filtered.length} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#1B4FD8] disabled:opacity-50" style={{ background: "rgba(27,79,216,.1)" }}>
           <Download size={12} />Export
         </button>
       </div>
+      {exportOpen && <div className="absolute inset-0 z-40 bg-black/40 flex items-end sm:items-center justify-center p-4" onClick={() => setExportOpen(false)}>
+        <div role="dialog" aria-label="Export inventory" className="bg-white rounded-2xl p-5 w-full max-w-md space-y-3" onClick={e => e.stopPropagation()}>
+          <h2 className="font-bold text-lg">Export inventory</h2>
+          <p className="text-sm text-gray-600">Download the current filtered list as CSV, then import it into Google Sheets using File → Import → Upload.</p>
+          <button className="w-full rounded-xl bg-[#1B4FD8] text-white py-3 font-semibold" onClick={() => { exportInventory(filtered, traders); setExportOpen(false); notify("Inventory CSV download started.", "success"); }}>Download CSV</button>
+          <a className="block text-center text-[#1B4FD8] font-semibold py-2" href="https://sheets.google.com/" target="_blank" rel="noreferrer">Open Google Sheets</a>
+          <button className="w-full text-gray-500 py-2" onClick={() => setExportOpen(false)}>Cancel</button>
+        </div>
+      </div>}
       <div className="bg-white border-b border-gray-100 px-4 py-2 flex gap-2">
         <div className="relative flex-1">
           <button onClick={() => setTraderDrop(!traderDrop)} className="w-full flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs">
@@ -87,8 +97,8 @@ export function ViewInventoryScreen() {
               </button>
               {openMenu === p.id && (
                 <div className="absolute right-4 top-10 bg-white border border-gray-100 rounded-2xl shadow-2xl z-30 overflow-hidden w-36">
-                  <button onClick={() => setOpenMenu(null)} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-gray-700 border-b border-gray-50"><Eye size={12} />View Details</button>
-                  <button onClick={() => setOpenMenu(null)} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-gray-700"><Edit size={12} />Edit</button>
+                  <button onClick={() => navigate(`/view-product/${encodeURIComponent(p.id)}`, { state: { inventory: location.state } })} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-gray-700 border-b border-gray-50"><Eye size={12} />View Details</button>
+                  <button onClick={() => navigate(`/edit-product/${encodeURIComponent(p.id)}`, { state: { inventory: location.state } })} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-gray-700"><Edit size={12} />Edit</button>
                 </div>
               )}
             </div>

@@ -18,6 +18,7 @@ export function useAddCustomer()
 {
     const queryClient = useQueryClient();
     return useMutation({
+        meta: { successMessage: "Customer added." },
         mutationFn:async (customer:Omit<Customer,'id'>)=>
         {
             const response = await API.post('/customers',customer);
@@ -34,6 +35,7 @@ export function useUpdateCustomer()
 {
     const queryClient = useQueryClient();
     return useMutation({
+        meta: { successMessage: "Customer updated." },
         mutationFn:async ({id,customer}:{id:string,customer:Omit<Customer,'id'>})=>
         {
             const response = await API.put(`/customers/${id}`,customer);
@@ -50,6 +52,7 @@ export function useDeleteCustomer()
 {
     const queryClient = useQueryClient();
     return useMutation({
+        meta: { successMessage: "Customer deleted." },
         mutationFn:async (id:string)=>
         {
             await API.delete(`/customers/${id}`);

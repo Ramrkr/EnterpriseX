@@ -22,6 +22,7 @@ export function useAddOrder()
     const queryClient = useQueryClient();
     const dispatch = useDispatch();
     return useMutation({
+        meta: { successMessage: "Order created." },
         mutationFn:async (newOrder:Omit<Order,"id">)=>{
             const response =  await API.post('/orders',newOrder);
             return response.data;
@@ -38,6 +39,7 @@ export function useUpdateExistingOrder()
 {
     const queryClient = useQueryClient();
     return useMutation({
+        meta: { successMessage: "Order updated." },
      mutationFn:async (updatedOrder:Order)=>{
         const response =await API.put(`/orders/${updatedOrder.id}`,updatedOrder);
         return response.data;
@@ -53,6 +55,7 @@ export function useUpdateOrderStatus()
 {
     const queryClient = useQueryClient();
     return useMutation({
+        meta: { successMessage: "Order status updated." },
         mutationFn:({id,status}:{id:string;status:Order["status"]})=>
             api<Order[]>(`/orders/${id}/status`,{
                 method:'PATCH',
@@ -70,6 +73,7 @@ export function useDeleteOrders()
     const queryClient = useQueryClient();
 
     return useMutation({
+        meta: { successMessage: "Order deleted." },
         mutationFn:(id:Order["id"])=>api<Order>(`/orders/${id}`, {
             method: 'DELETE'
         }),

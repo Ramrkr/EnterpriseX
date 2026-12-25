@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CartItem, Customer, Product } from "../models";
 import { AppMode } from "../types";
 import { StatusBar } from "./phone-frame";
@@ -9,6 +9,8 @@ import { useNavigate } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 import { setCart, setCartCustomerId } from "../../redux/slices/cartSlice";
+import { notify } from "../feedback";
+import { LOW_STOCK_THRESHOLD, stockLabel } from "../stock";
 
 export function AddOrderScreen()
 {
@@ -17,6 +19,7 @@ export function AddOrderScreen()
   const navigate = useNavigate();
   const mode = useSelector((state:RootState)=>state.mode);
   const cart = useSelector((state:RootState)=>state.cart.items);
+  const cartCustomerId = useSelector((state:RootState)=>state.cart.customerId);
   const traderId = useSelector((state:RootState)=>state.trader.traderId);
   const dispatch = useDispatch();
 
@@ -25,12 +28,25 @@ export function AddOrderScreen()
   const [productSearch, setProductSearch] = useState("");
   const [showCustList, setShowCustList] = useState(false);
   const [localCart, setLocalCart] = useState<CartItem[]>([...cart]);
+  const restoredCustomer = useRef(false);
+  useEffect(() => {
+    if (cartCustomerId && !restoredCustomer.current) {
+      const customer = customers.find(c => c.id === cartCustomerId);
+      if (customer) { setSelectedCustomer(customer); restoredCustomer.current = true; }
+    }
+  }, [cartCustomerId, customers]);
   const visibleProducts = mode === "retail" ? products : products.filter(p => p.traderId === traderId);
   const filteredCusts = customers.filter(c => c.shopName.toLowerCase().includes(custSearch.toLowerCase()) || c.customerName.toLowerCase().includes(custSearch.toLowerCase()));
   const filteredProds = visibleProducts.filter(p => !productSearch || p.name.toLowerCase().includes(productSearch.toLowerCase()));
 
   function getQty(pid: string) { return localCart.find(i => i.product.id === pid)?.quantity || 0; }
   function updateQty(product: Product, delta: number) {
+    if (delta > 0 && getQty(product.id) + delta > product.stock) {
+      notify(`Insufficient stock for ${product.name}. Only ${product.stock} available.`, "error");
+      return;
+    }
+    if (delta > 0 && getQty(product.id) === 0 && product.stock < LOW_STOCK_THRESHOLD)
+      notify(`Low stock for ${product.name}. ${product.stock} available.`, "info");
     setLocalCart(prev => { const ex = prev.find(i => i.product.id === product.id); if (!ex && delta > 0) return [...prev, { product, quantity: delta, price: product.mrp }]; return prev.map(i => i.product.id === product.id ? { ...i, quantity: Math.max(0, i.quantity + delta) } : i).filter(i => i.quantity > 0); });
   }
   function handleViewCart() {
@@ -96,7 +112,9 @@ export function AddOrderScreen()
               return (
                 <div key={p.id} className="bg-white rounded-2xl p-3 flex items-center gap-3 shadow-sm border border-gray-50">
                   <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(27,79,216,.05)" }}><Package size={17} className="text-[#1B4FD8]/35" /></div>
-                  <div className="flex-1 min-w-0"><p className="text-xs font-bold text-gray-800 leading-snug">{p.name}</p><p className="text-[10px] text-gray-400 font-medium">{p.category} · ₹{p.mrp}/{p.metric}</p></div>
+                  <div className="flex-1 min-w-0"><p className="text-xs font-bold text-gray-800 leading-snug">{p.name}</p><p className="text-[10px] text-gray-400 font-medium">{p.category} · ₹{p.mrp}/{p.metric}</p>
+                    <p className={`text-xs font-semibold ${p.stock < LOW_STOCK_THRESHOLD ? "text-amber-700" : "text-emerald-700"}`}>{p.stock} available · {stockLabel(p.stock)}</p>
+                  </div>
                   <div className="flex items-center gap-1.5">
                     {qty > 0 ? (
                       <div className="flex items-center gap-1.5 rounded-xl px-2 py-1" style={{ background: "rgba(27,79,216,.07)" }}>

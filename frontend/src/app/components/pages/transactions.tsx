@@ -64,7 +64,6 @@ export function TransactionsScreen() {
         <div className="absolute inset-0 z-50 flex flex-col justify-end">
           <div className="absolute inset-0 bg-black/40" onClick={() => setModal(null)} />
           <div className="relative bg-white rounded-t-3xl px-5 pt-5 pb-8 shadow-2xl z-10">
-            {updatePayments.isError && <p className="text-red-600 text-sm mb-2">Payment could not be saved. Check the amount and try again.</p>}
             <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-4" />
             {modal.step === "choose" && (
               <>

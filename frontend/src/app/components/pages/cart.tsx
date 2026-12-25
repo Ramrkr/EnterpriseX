@@ -10,11 +10,13 @@ import { useNavigate } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
 import { setSelectedOrder } from "../../redux/slices/orderSlice";
-import { clearCart } from "../../redux/slices/cartSlice";
+import { clearCart, setCart } from "../../redux/slices/cartSlice";
+import { notify } from "../feedback";
+import { LOW_STOCK_THRESHOLD, stockLabel } from "../stock";
 
 export function CartScreen() {
 
-  const {customers} = useAppData();
+  const {customers, products} = useAppData();
 
   const addOrder = useAddOrder();
   const navigate = useNavigate();
@@ -29,11 +31,25 @@ export function CartScreen() {
   const [items, setItems] = useState<CartItem[]>([...cart]);
 
   function updPrice(idx: number, price: number) { setItems(prev => prev.map((it, i) => i === idx ? { ...it, price } : it)); }
-  function updQty(idx: number, qty: number) { setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, qty) } : it)); }
+  function available(id: string) { return products.find(p => p.id === id)?.stock ?? 0; }
+  function updQty(idx: number, qty: number) {
+    const item = items[idx];
+    const stock = available(item.product.id);
+    if (qty > stock && qty > item.quantity) {
+      notify(`Insufficient stock for ${item.product.name}. Only ${stock} available.`, "error");
+      return;
+    }
+    setItems(prev => prev.map((it, i) => i === idx ? { ...it, quantity: Math.max(1, qty) } : it));
+  }
   const total = items.reduce((s, i) => s + i.quantity * i.price, 0);
 
 
   const onConfirmOrder=async (order:Omit<Order,'id'>)=>{
+    const insufficient = items.find(i => i.quantity > available(i.product.id));
+    if (insufficient) {
+      notify(`Insufficient stock for ${insufficient.product.name}. Only ${available(insufficient.product.id)} available.`, "error");
+      return;
+    }
     try {
       await addOrder.mutateAsync(order);
       dispatch(clearCart());
@@ -44,6 +60,7 @@ export function CartScreen() {
   if (!customer) return <div className="p-5"><p>Customer unavailable or still loading.</p><button onClick={() => navigate('/add-order')}>Back to order</button></div>;
 
   const onBack =()=>{
+    dispatch(setCart(items));
     navigate('/add-order');
   }
 
@@ -82,6 +99,10 @@ export function CartScreen() {
             <div key={idx} className="flex items-center px-4 py-3 border-b border-gray-50 last:border-0">
               <div className="flex-1 min-w-0 pr-1">
                 <p className="text-xs font-bold text-gray-800 truncate">{item.product.name}</p>
+                <p className={`text-xs font-semibold mt-1 ${item.quantity > available(item.product.id) ? "text-red-600" : available(item.product.id) < LOW_STOCK_THRESHOLD ? "text-amber-700" : "text-emerald-700"}`}>
+                  In stock: {available(item.product.id)} {item.product.metric} · {stockLabel(available(item.product.id))}
+                </p>
+                {item.quantity > available(item.product.id) && <p className="text-xs text-red-600">Insufficient stock</p>}
                 <div className="flex items-center gap-1 mt-1">
                   <button onClick={() => updQty(idx, item.quantity - 1)} className="w-4 h-4 flex items-center justify-center rounded bg-gray-100"><Minus size={7} /></button>
                   <span className="text-[10px] font-extrabold text-gray-700 mx-0.5">{item.quantity}</span>
@@ -108,7 +129,6 @@ export function CartScreen() {
         </div>
       </div>
       <div className="px-4 py-3 bg-white border-t border-gray-100">
-        {addOrder.isError && <p className="text-red-600 text-sm mb-2">Order could not be saved. Please try again.</p>}
         <button disabled={addOrder.isPending || items.length === 0} onClick={() =>{
           
           const payload:Omit<Order,'id'> = { mode, traderId: mode === "wholesale" ? traderId : "retail", customerId: customer.id, customerName: customer.customerName, shopName: customer.shopName, status: "pending" , items, total,date: new Date().toISOString().slice(0, 10), payment: { status: 'unpaid', amountPaid: 0  }};

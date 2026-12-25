@@ -113,7 +113,6 @@ export function AddProductScreen() {
             <p className="text-xs text-emerald-600 font-bold">Margin: {Math.round(((Number(form.mrp) - Number(form.landingPrice)) / Number(form.mrp)) * 100)}% · Profit: ₹{(Number(form.mrp) - Number(form.landingPrice)).toFixed(2)}/unit</p>
           </div>
         )}
-        {addProduct.isError && <p className="text-red-600 text-sm">Could not save product. Check the fields and try again.</p>}
         <button disabled={addProduct.isPending} onClick={handleSave} className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-bold text-sm mt-1" style={{ boxShadow: "0 8px 24px rgba(27,79,216,.3)" }}>Add Product</button>
       </div>
     </div>

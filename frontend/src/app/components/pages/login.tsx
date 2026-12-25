@@ -4,6 +4,7 @@ import { StatusBar } from "./phone-frame";
 import { AlertCircle, Store } from "lucide-react";
 import { API } from "../../api/service";
 import { useNavigate } from "react-router";
+import { errorMessage, notify } from "../feedback";
 
 export function LoginScreen() {
   const [u, setU] = useState("");
@@ -18,13 +19,14 @@ export function LoginScreen() {
       const response = await API.post('/log-in',{username:u,password:p});
       if(response.status === 200)
       {
+        notify("Signed in successfully.", "success");
         //localStorage.setItem('token',response.data?.token);
         // onLogin();
         navigate("/business-select");
       }
     }catch(err:any)
     {
-      setErr(err.response?.data?.message || err.response?.data?.error || 'Sign in failed. Please try again.');
+      notify(errorMessage(err, "Sign in failed. Please try again."), "error");
       
     }
   }
@@ -57,7 +59,7 @@ export function LoginScreen() {
             <input type={f.type} className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B4FD8]/20" placeholder={f.ph} value={f.val} onChange={e => f.set(e.target.value)} />
           </div>
         ))}
-        <button onClick={() => { if (!u || !p) { setErr("Please fill in all fields"); return; } handleLogin(); }}
+        <button onClick={() => { if (!u || !p) { notify("Please fill in all fields.", "error"); return; } handleLogin(); }}
           className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-bold text-sm" style={{ boxShadow: "0 8px 24px rgba(27,79,216,.35)" }}>
           Sign In
         </button>

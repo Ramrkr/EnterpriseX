@@ -14,6 +14,7 @@ export function usePayments() {
 export function useUpdatePayment() {
   const client = useQueryClient();
   return useMutation({
+    meta: { successMessage: "Payment updated." },
     mutationFn: async ({ id, paymentRecord }: { id: string; paymentRecord: PaymentRecord }) =>
       (await API.put(`/payments/${id}`, paymentRecord)).data,
     onSuccess: () => {

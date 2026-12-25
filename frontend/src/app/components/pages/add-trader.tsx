@@ -13,14 +13,14 @@ export function AddTraderScreen() {
     e.preventDefault();
     if (!name.trim() || !company.trim()) return;
     try {
-      const trader = await create.mutateAsync({ name: name.trim(), company: company.trim() });
-      navigate("/business-select", { replace: true, state: { traderId: trader.id } });
+      await create.mutateAsync({ name: name.trim(), company: company.trim() });
+      navigate("/manage-traders", { replace: true });
     } catch { /* Keep the form open for retry. */ }
   }
   return <div className="flex flex-col h-full min-h-0 bg-[#F0F4FF]">
     <StatusBar />
     <header className="flex items-center gap-3 px-4 py-4 bg-white border-b border-gray-100">
-      <button aria-label="Back to business selection" onClick={() => navigate("/business-select")} className="p-3 bg-gray-100 rounded-xl"><ArrowLeft size={18} /></button>
+      <button aria-label="Back to traders" onClick={() => navigate("/manage-traders")} className="p-3 bg-gray-100 rounded-xl"><ArrowLeft size={18} /></button>
       <h1 className="text-lg font-bold">Add Trader Account</h1>
     </header>
     <main className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
@@ -35,7 +35,6 @@ export function AddTraderScreen() {
           <label className="block text-sm font-semibold">Company
             <input required value={company} onChange={e => setCompany(e.target.value)} placeholder="Enter company name" className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-3 text-base" />
           </label>
-          {create.isError && <p className="text-sm text-red-600">Could not save trader. Please try again.</p>}
           <button disabled={create.isPending || !name.trim() || !company.trim()} className="w-full rounded-xl bg-[#1B4FD8] text-white py-3 font-bold disabled:opacity-50">{create.isPending ? "Saving…" : "Save Trader"}</button>
         </form>
       </div>

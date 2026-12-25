@@ -1,8 +1,8 @@
 import { ReactNode } from "react";
 import { useLocation } from "react-router";
 
-const formPages = new Set(["add-trader", "add-product", "restock-goods", "add-customer",
-  "edit-customer", "add-order", "edit-order", "cart"]);
+const formPages = new Set(["add-trader", "edit-trader", "add-product", "restock-goods", "add-customer",
+  "edit-customer", "edit-product", "add-order", "edit-order", "cart"]);
 
 // The shell fills the viewport on phones and allows more room on larger screens.
 export function PhoneFrame({ children }: { children: ReactNode }) {

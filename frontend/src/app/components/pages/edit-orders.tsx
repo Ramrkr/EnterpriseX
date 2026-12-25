@@ -114,7 +114,6 @@ export function EditOrderScreen() {
         </div>
       </div>
       <div className="px-4 py-3 bg-white border-t border-gray-100">
-        {updateOrder.isError && <p className="text-red-600 text-sm">Could not save changes. Check quantities and payment totals.</p>}
         <button disabled={updateOrder.isPending || !items.length}
           onClick={() => onSaveChanges(items, total)}
           className="w-full bg-[#1B4FD8] text-white rounded-2xl py-3.5 font-bold text-sm"
